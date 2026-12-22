@@ -15,7 +15,7 @@ describe('ink', () => {
 
   it('draws pen and marker strokes as paths', () => {
     const s = stroke([10, 10, 0.5, 20, 12, 0.6, 30, 15, 0.7]);
-    expect(penPath(s)).toMatch(/^M.*Z$/);
+    expect(penPath(s)).toMatch(/^M10\.00 10\.00Q.*L30\.00 15\.00$/);
     expect(markerPath({ ...s, tool: 'marker', size: 5 })).toMatch(/^M10\.0 10\.0Q/);
   });
 

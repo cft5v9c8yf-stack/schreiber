@@ -2,7 +2,6 @@
  * Handwriting: A4 sheets written on with the Apple Pencil (or a finger), as strokes in
  * millimetres. Pure helpers only: the drawing itself is in ui/Ink.tsx.
  */
-import { getStroke } from 'perfect-freehand';
 
 /** A4 in millimetres. */
 export const A4 = { w: 210, h: 297 } as const;
@@ -97,58 +96,87 @@ export function addPoint(pts: number[], x: number, y: number, p: number): boolea
 }
 
 /**
- * The points for drawing. The pencil's pressure jumps from event to event; taken as it comes
- * the line swells into lumps. So it is smoothed, and only moves the width a little, as with a
- * fine pen: pressing harder makes the line a little bolder, not twice as thick.
+ * The middle line of a stroke, cleaned of the pencil's tremble. The points come irregularly (dense
+ * when slow, sparse when fast), so they are first laid out evenly every 0.2 mm, then each is
+ * drawn a little toward its neighbours within about a millimetre (a bell-shaped weight). The
+ * ends stay where they were set down and lifted. Corners of the letters round off only slightly.
  */
-function triples(pts: number[], pen: boolean): number[][] {
+export function centerLine(pts: number[]): number[][] {
+  const raw: number[][] = [];
+  for (let i = 0; i + 2 < pts.length; i += 3) raw.push([pts[i], pts[i + 1]]);
+  if (raw.length < 2) return raw;
+  const STEP = 0.2;
+  const even: number[][] = [raw[0]];
+  let carry = 0;
+  for (let i = 1; i < raw.length; i++) {
+    const [ax, ay] = raw[i - 1];
+    const [bx, by] = raw[i];
+    const len = Math.hypot(bx - ax, by - ay);
+    let t = STEP - carry;
+    while (t <= len) {
+      even.push([ax + ((bx - ax) * t) / len, ay + ((by - ay) * t) / len]);
+      t += STEP;
+    }
+    carry = len - (t - STEP);
+  }
+  const z = raw[raw.length - 1];
+  const tail = even[even.length - 1];
+  if (Math.hypot(z[0] - tail[0], z[1] - tail[1]) > 0.02) even.push(z);
+  const R = 4; // ± 0.8 mm
   const out: number[][] = [];
-  let sp = -1;
-  for (let i = 0; i + 2 < pts.length; i += 3) {
-    const raw = pts[i + 2];
-    // The first event of the pencil often reports no pressure at all.
-    sp = sp < 0 ? (raw > 0 ? raw : 0.5) : sp * 0.75 + raw * 0.25;
-    out.push([pts[i], pts[i + 1], pen ? 0.3 + sp * 0.5 : 0.5]);
+  for (let i = 0; i < even.length; i++) {
+    // Toward the ends the window shrinks, so the line still begins and ends where the pen did.
+    const r = Math.min(R, i, even.length - 1 - i);
+    let sx = 0;
+    let sy = 0;
+    let sw = 0;
+    for (let k = -r; k <= r; k++) {
+      const w = Math.exp(-(k * k) / (2 * (R / 2) ** 2));
+      sx += even[i + k][0] * w;
+      sy += even[i + k][1] * w;
+      sw += w;
+    }
+    out.push([sx / sw, sy / sw]);
   }
-  return out;
+  // Fewer points for the path: one every 0.4 mm is smooth enough when drawn as curves.
+  const thin: number[][] = [out[0]];
+  for (let i = 1; i < out.length - 1; i++) {
+    const q = thin[thin.length - 1];
+    if (Math.hypot(out[i][0] - q[0], out[i][1] - q[1]) >= 0.4) thin.push(out[i]);
+  }
+  thin.push(out[out.length - 1]);
+  return thin;
 }
 
-/** The outline of a pen stroke as an SVG path (filled), a little bolder with the pressure. */
-export function penPath(s: Stroke, last = true): string {
-  const outline = getStroke(triples(s.pts, !!s.pen), {
-    size: s.size * 1.25,
-    // Calm: the width varies little, the line follows the pencil without its tremble.
-    thinning: s.pen ? 0.3 : 0.15,
-    smoothing: 0.72,
-    streamline: 0.5,
-    simulatePressure: false,
-    // A short taper at the start, as the pen meets the paper; the end stays round.
-    start: { taper: s.size * 3, cap: true },
-    end: { cap: true },
-    last,
-  });
-  return outlinePath(outline);
-}
-
-function outlinePath(o: number[][]): string {
-  if (!o.length) return '';
-  if (o.length < 3) {
-    const [x, y] = o[0];
-    return `M${x.toFixed(2)} ${y.toFixed(2)}h0.01`;
-  }
+/** A smooth path through the points, curving through the midpoints between them. */
+function curvePath(p: number[][]): string {
   const f = (n: number) => n.toFixed(2);
-  let d = `M${f(o[0][0])} ${f(o[0][1])}Q`;
-  for (let i = 0; i < o.length; i++) {
-    const [x0, y0] = o[i];
-    const [x1, y1] = o[(i + 1) % o.length];
-    d += `${f(x0)} ${f(y0)} ${f((x0 + x1) / 2)} ${f((y0 + y1) / 2)} `;
+  if (!p.length) return '';
+  if (p.length === 1) return `M${f(p[0][0])} ${f(p[0][1])}h0.01`;
+  let d = `M${f(p[0][0])} ${f(p[0][1])}`;
+  for (let i = 1; i < p.length - 1; i++) {
+    d += `Q${f(p[i][0])} ${f(p[i][1])} ${f((p[i][0] + p[i + 1][0]) / 2)} ${f((p[i][1] + p[i + 1][1]) / 2)}`;
   }
-  return `${d}Z`;
+  const z = p[p.length - 1];
+  return `${d}L${f(z[0])} ${f(z[1])}`;
+}
+
+/** The width a pen stroke is drawn with, in mm: even, as a fineliner writes. */
+export const penWidth = (s: Stroke) => s.size * 1.1;
+
+/**
+ * A pen stroke as an SVG path to be drawn as a line (stroke, round ends) of penWidth. An even
+ * line, as from a fineliner: a width that follows the pencil's pressure looked restless in small
+ * handwriting. The line is the same while writing and after.
+ */
+export function penPath(s: Stroke): string {
+  return curvePath(centerLine(s.pts));
 }
 
 /** A marker stroke is drawn as a wide line (stroke, not fill), straight-edged like a felt tip. */
 export function markerPath(s: Stroke): string {
-  const p = triples(s.pts, false);
+  const p: number[][] = [];
+  for (let i = 0; i + 2 < s.pts.length; i += 3) p.push([s.pts[i], s.pts[i + 1]]);
   if (!p.length) return '';
   const f = (n: number) => n.toFixed(1);
   if (p.length === 1) return `M${f(p[0][0])} ${f(p[0][1])}h0.1`;

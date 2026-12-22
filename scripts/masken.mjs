@@ -207,11 +207,25 @@ function messen() {
     }
   }
 
-  // 4. The tools above the keyboard span the screen.
+  // 4. The tools: above the keyboard they span the screen; at the top (iPad) a pill in the middle, whole on the screen.
   for (const t of document.querySelectorAll('.ed-tools')) {
     if (!sichtbar(t)) continue;
     const r = t.getBoundingClientRect();
-    if (W >= 700 && (r.left > 1 || r.right < W - 1)) fehler.push(`Werkzeugleiste geht nicht über die ganze Breite (${Math.round(r.left)}–${Math.round(r.right)} von ${W})`);
+    if (t.classList.contains('oben')) {
+      const bar = t.querySelector('.tbar').getBoundingClientRect();
+      if (bar.left < 0 || bar.right > W) fehler.push(`Werkzeugleiste oben ragt über den Rand (${Math.round(bar.left)}–${Math.round(bar.right)} von ${W})`);
+      else if (Math.abs(bar.left + bar.right - W) > 4) fehler.push(`Werkzeugleiste oben steht nicht in der Mitte (${Math.round(bar.left)}–${Math.round(bar.right)} von ${W})`);
+      if (t.querySelector('.tbar').scrollWidth > bar.width + 1) fehler.push('Werkzeugleiste oben abgeschnitten');
+    } else if (W >= 700 && (r.left > 1 || r.right < W - 1)) fehler.push(`Werkzeugleiste geht nicht über die ganze Breite (${Math.round(r.left)}–${Math.round(r.right)} von ${W})`);
+  }
+
+  // 4b. A card covers the swipe actions behind it entirely.
+  for (const k of document.querySelectorAll('.sw')) {
+    const f = k.querySelector('.sw-front');
+    if (!f || !sichtbar(k)) continue;
+    const a = k.getBoundingClientRect();
+    const b = f.getBoundingClientRect();
+    if (a.width - b.width > 1.5 || a.height - b.height > 1.5) fehler.push(`Hinter der Karte schaut der Wischgrund hervor (${Math.round(b.width)}×${Math.round(b.height)} in ${Math.round(a.width)}×${Math.round(a.height)})`);
   }
 
   // 5. The page you write on has room.

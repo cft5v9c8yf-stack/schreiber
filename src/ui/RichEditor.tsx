@@ -519,7 +519,7 @@ export function RichEditor({
 
   function toolbarEl() {
     return (
-        <div className={`ed-tools${oben ? ' oben' : ''}`} style={oben ? undefined : { bottom: panel ? 0 : inset }}>
+        <div className={`ed-tools${oben ? ' oben' : ''}${oben && !writing ? ' still' : ''}`} style={oben ? undefined : { bottom: panel ? 0 : inset }} aria-hidden={oben && !writing ? true : undefined}>
           <div className="tbar" role="toolbar" aria-label="Werkzeuge" onPointerDown={(e) => e.preventDefault()}>
             <Tb label="Textstil" on={panel} onClick={openPanel}>
               <span className="aa">Aa</span>

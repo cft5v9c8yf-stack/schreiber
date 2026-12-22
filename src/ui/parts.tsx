@@ -270,7 +270,7 @@ export function fileName(title: string, ext: string): string {
 /** A switch with a line of explanation under its label (role switch, as on iOS). */
 export function Switch({ on, label, hint, onChange }: { on: boolean; label: string; hint?: string; onChange: (v: boolean) => void }) {
   return (
-    <button type="button" role="switch" aria-checked={on} className="sw" onClick={() => onChange(!on)}>
+    <button type="button" role="switch" aria-checked={on} className="schalter" onClick={() => onChange(!on)}>
       <span>
         {label}
         {hint && <small>{hint}</small>}

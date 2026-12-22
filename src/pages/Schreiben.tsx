@@ -372,7 +372,7 @@ export function Schreiben({ route }: { route: Route }) {
   }, [penMode]);
 
   const toolbar = tools ? (
-        <div className={`ed-tools${oben ? ' oben' : ''}`} style={oben ? undefined : { bottom: panel ? 0 : inset }}>
+        <div className={`ed-tools${oben ? ' oben' : ''}${oben && !writing ? ' still' : ''}`} style={oben ? undefined : { bottom: panel ? 0 : inset }} aria-hidden={oben && !writing ? true : undefined}>
           {quotePage !== null && (
             <label className="pagebar" onPointerDown={(e) => e.stopPropagation()}>
               <span>Seite</span>

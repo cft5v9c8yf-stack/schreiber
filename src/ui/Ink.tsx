@@ -18,6 +18,7 @@ import {
   PEN_COLORS,
   PEN_SIZES,
   penPath,
+  penWidth,
   type Ink,
   type InkSheet,
   type Paper,
@@ -85,7 +86,7 @@ const StrokeEl = memo(function StrokeEl({ s }: { s: Stroke }) {
   return s.tool === 'marker' ? (
     <path className={`mk-${s.color}`} d={pathOf(s)} strokeWidth={s.size} />
   ) : (
-    <path className={`pn-${s.color}`} d={pathOf(s)} />
+    <path className={`pn-${s.color}`} d={pathOf(s)} strokeWidth={penWidth(s)} />
   );
 });
 
@@ -113,13 +114,17 @@ export const PaperBg = memo(function PaperBg({ paper }: { paper: Paper }) {
   );
 });
 
-/** A sheet to look at: as wide as the page, only as high as it is written on. */
-export function SheetView({ sheet, paper, label }: { sheet: InkSheet; paper: Paper; label: string }) {
-  const b = bounds(sheet, 6);
-  const h = b ? Math.min(A4.h, b.y + b.h) : 20;
+/**
+ * A sheet to look at: only the handwriting, on the page itself, without the squares or lines of
+ * the paper (they are there to write on, not to read). As wide as the page, so the writing keeps
+ * its size and its place from the left; only the written part in height.
+ */
+export function SheetView({ sheet, label }: { sheet: InkSheet; label: string }) {
+  const b = bounds(sheet, 3);
+  const y = b ? b.y : 0;
+  const h = b ? b.h : 20;
   return (
-    <svg className="ink-svg ink-read" viewBox={`0 0 ${A4.w} ${h}`} style={{ aspectRatio: `${A4.w} / ${h}` }} role="img" aria-label={label}>
-      <PaperBg paper={paper} />
+    <svg className="ink-svg ink-read" viewBox={`0 ${y} ${A4.w} ${h}`} style={{ aspectRatio: `${A4.w} / ${h}` }} role="img" aria-label={label}>
       <Strokes strokes={sheet.strokes} />
     </svg>
   );
@@ -143,7 +148,7 @@ export function InkView({ ink, onPen }: { ink: Ink; onPen?: () => void }) {
     >
       {sheets.map((s, i) => (
         <div key={i} className="ink-page">
-          <SheetView sheet={s} paper={ink.paper} label={`Handschrift, Blatt ${i + 1} von ${sheets.length}`} />
+          <SheetView sheet={s} label={`Handschrift, Blatt ${i + 1} von ${sheets.length}`} />
         </div>
       ))}
     </div>
@@ -296,9 +301,8 @@ export function InkEditor({
     if (!l?.stroke || !path) return;
     const s = l.stroke;
     path.setAttribute('class', s.tool === 'marker' ? `mk-${s.color}` : `pn-${s.color}`);
-    path.setAttribute('d', s.tool === 'marker' ? markerPath(s) : penPath(s, false));
-    if (s.tool === 'marker') path.setAttribute('stroke-width', String(s.size));
-    else path.removeAttribute('stroke-width');
+    path.setAttribute('d', s.tool === 'marker' ? markerPath(s) : penPath(s));
+    path.setAttribute('stroke-width', String(s.tool === 'marker' ? s.size : penWidth(s)));
   };
 
   const move = (e: RPointerEvent<SVGSVGElement>) => {

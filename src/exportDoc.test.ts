@@ -66,7 +66,7 @@ describe('Export wie in Henoch', () => {
     expect(doc.blocks[2]).toMatchObject({ runs: [{ text: 'Gnade ' }, { text: 'kostet', mark: true }, { text: ', ' }, { text: 'Röm 3,24', bold: true }, { text: '.' }] });
     const d = doc.blocks[5];
     expect(d.kind === 'drawing' && d.top).toBe(32);
-    expect(d.kind === 'drawing' && d.paths.map((p) => (p.fill ? 'pen' : 'marker'))).toEqual(['marker', 'pen']);
+    expect(d.kind === 'drawing' && d.paths.map((p) => (p.opacity === undefined ? 'pen' : 'marker'))).toEqual(['marker', 'pen']);
   });
 
   it('draws the PDF: one insight, a book, everything', async () => {

@@ -1369,7 +1369,7 @@ h3.vb {
 }
 
 /* A switch, as in the settings of iOS: Kanzelblatt and Mehr. */
-.sw {
+.schalter {
   appearance: none;
   border: 0;
   border-bottom: 1px solid var(--rule);
@@ -1385,13 +1385,13 @@ h3.vb {
   color: var(--ink);
   cursor: pointer;
 }
-.sw small {
+.schalter small {
   display: block;
   color: var(--muted);
   font-size: 0.82rem;
   margin-top: 1px;
 }
-.sw .tg {
+.schalter .tg {
   flex: none;
   width: 46px;
   height: 28px;
@@ -1400,7 +1400,7 @@ h3.vb {
   position: relative;
   transition: background 0.2s;
 }
-.sw .tg::after {
+.schalter .tg::after {
   content: '';
   position: absolute;
   top: 3px;
@@ -1412,10 +1412,10 @@ h3.vb {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   transition: left 0.2s;
 }
-.sw[aria-checked='true'] .tg {
+.schalter[aria-checked='true'] .tg {
   background: var(--done);
 }
-.sw[aria-checked='true'] .tg::after {
+.schalter[aria-checked='true'] .tg::after {
   left: 21px;
 }
 

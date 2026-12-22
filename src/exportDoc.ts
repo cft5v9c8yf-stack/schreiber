@@ -4,7 +4,7 @@
  * file for Notizen. Files are named by the day and the title: "261216_Billige Gnade".
  * Nothing leaves the device unless you share it.
  */
-import { A4, bounds, dotPath, inkIsEmpty, markerPath, paperPath, penPath, type Ink, type InkSheet } from './ink';
+import { A4, bounds, dotPath, inkIsEmpty, markerPath, paperPath, penPath, penWidth, type Ink, type InkSheet } from './ink';
 import { bibleRefs, formatLong, MONTHS, type Book, type Insight } from './model';
 import { COMFORT, safeName, shortDate, type Block, type PrintDoc, type Run, type SvgPath } from './printDoc';
 
@@ -48,7 +48,7 @@ function sheetPaths(sheet: InkSheet): SvgPath[] {
       const [c, o] = MARK[s.color] ?? MARK.gelb;
       return { d: markerPath(s), stroke: c, width: s.size, opacity: o };
     });
-  const pens = sheet.strokes.filter((s) => s.tool === 'pen').map((s) => ({ d: penPath(s), fill: PEN[s.color] ?? PEN.tinte, width: 0 }));
+  const pens = sheet.strokes.filter((s) => s.tool === 'pen').map((s) => ({ d: penPath(s), stroke: PEN[s.color] ?? PEN.tinte, width: penWidth(s) }));
   return [...marks, ...pens].filter((p) => p.d);
 }
 
@@ -70,8 +70,8 @@ export function sheetSvg(ink: Ink, k: number): string {
   const lines = paperPath(ink.paper);
   const paths = sheetPaths(sh)
     .map((p) =>
-      p.fill
-        ? `<path d="${p.d}" fill="${p.fill}"/>`
+      p.opacity === undefined
+        ? `<path d="${p.d}" fill="none" stroke="${p.stroke}" stroke-width="${p.width}" stroke-linecap="round" stroke-linejoin="round"/>`
         : `<path d="${p.d}" fill="none" stroke="${p.stroke}" stroke-opacity="${p.opacity}" stroke-width="${p.width}" stroke-linecap="round" stroke-linejoin="round"/>`,
     )
     .join('');

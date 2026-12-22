@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { db, deleteInsight, setPinned, useLive } from '../db';
 import { insightBasename, insightMarkdown, insightToPrintDoc } from '../exportDoc';
-import { bibleRefs, formatLong } from '../model';
+import { bibleRefs, formatLong, plainText } from '../model';
 import { back, go } from '../router';
 import { Icon } from '../ui/Icons';
 import { InkView } from '../ui/Ink';
@@ -74,7 +74,8 @@ export function Lesen({ id }: { id: string }) {
           {book?.author ? ` · ${book.author}` : ''}
         </p>
         {insight.title && <h1 className="ed-title">{insight.title}</h1>}
-        <div className="ed-body" dangerouslySetInnerHTML={{ __html: insight.html }} />
+        {/* Only handwriting: no empty line above it. */}
+        {plainText(insight.html).trim() && <div className="ed-body" dangerouslySetInnerHTML={{ __html: insight.html }} />}
         {insight.ink && <InkView ink={insight.ink} />}
         {refs.length > 0 && (
           <p className="refs">
