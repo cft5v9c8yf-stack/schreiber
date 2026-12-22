@@ -32,8 +32,12 @@ const GERAETE = [
   ['ipad-quer', 1080, 810],
   ['ipad-air-quer', 1180, 820],
   ['ipad-pro-quer', 1366, 1024],
+  // with the keyboard open the window gets low (fourth number: the height of the device)
+  ['ipad-tastatur', 1376, 449, 1032],
+  ['ipad-klein-tastatur', 1080, 340, 810],
+  ['ipad-hoch-tastatur', 820, 700, 1180],
 ].filter(([n]) => !process.argv.some((a) => a.startsWith('--nur=')) || process.argv.includes(`--nur=${n}`))
-  .filter(([n]) => !kurz || ['iphone-se', 'iphone', 'ipad-hoch', 'ipad-quer-klein', 'ipad-air-quer'].includes(n));
+  .filter(([n]) => !kurz || ['iphone-se', 'iphone', 'ipad-hoch', 'ipad-quer-klein', 'ipad-air-quer', 'ipad-tastatur'].includes(n));
 
 const btn = (name) => async (p) => p.getByRole('button', { name, exact: true }).first().click();
 const tippen = async (p) => {
@@ -219,6 +223,20 @@ function messen() {
     } else if (W >= 700 && (r.left > 1 || r.right < W - 1)) fehler.push(`Werkzeugleiste geht nicht über die ganze Breite (${Math.round(r.left)}–${Math.round(r.right)} von ${W})`);
   }
 
+  // 4a. On the iPad the tools stand in the bar at the top, with the keyboard open too, and on one line with ✕ and ✓.
+  if (W >= 700 && Math.min(screen.width, screen.height) >= 600) {
+    if ([...document.querySelectorAll('.ed-tools:not(.oben)')].some(sichtbar)) fehler.push('Werkzeugleiste steht auf dem iPad über der Tastatur statt oben');
+    const leiste = document.querySelector('.ed-tools.oben .tbar');
+    const ok = document.querySelector('.ed-ok');
+    if (leiste && ok) {
+      const a = leiste.getBoundingClientRect();
+      const b = ok.getBoundingClientRect();
+      if (Math.abs(a.top + a.bottom - b.top - b.bottom) > 4) fehler.push('Werkzeugleiste steht nicht in der Kopfzeile');
+      const l = document.querySelector('.ed-left').getBoundingClientRect();
+      if (a.left < l.right || a.right > b.left) fehler.push('Werkzeugleiste stößt an die Symbole daneben');
+    }
+  }
+
   // 4b. A card covers the swipe actions behind it entirely.
   for (const k of document.querySelectorAll('.sw')) {
     const f = k.querySelector('.sw-front');
@@ -323,8 +341,8 @@ const url = `http://localhost:${server.address().port}/`;
 const browser = await chromium.launch();
 const bericht = {};
 let n = 0;
-for (const [geraet, w, h] of GERAETE) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1400, reducedMotion: 'reduce' });
+for (const [geraet, w, h, hoch] of GERAETE) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, screen: { width: w, height: hoch ?? h }, hasTouch: w < 1400, reducedMotion: 'reduce' });
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
@@ -334,6 +352,8 @@ for (const [geraet, w, h] of GERAETE) {
   await p.waitForFunction(() => localStorage.getItem('hl:muster') !== null, null, { timeout: 10000 }).catch(() => {});
   await p.waitForTimeout(800);
   for (const [name, route, tun] of MASKEN) {
+    // the keyboard is only open where you write
+    if (hoch && !/tippen|am-ende|^erkenntnisse$/.test(name)) continue;
     errs.length = 0;
     await p.goto(url + '#' + route);
     // each mask from the same start: the field not made large

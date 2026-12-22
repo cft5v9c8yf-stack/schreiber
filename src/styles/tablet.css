@@ -7,8 +7,9 @@
    3. iPad lying: two columns where they help: the insights side by side,
       a book at the left with its insights at the right. */
 
-/* 1. Tablet, upright or lying */
-@media (min-width: 700px) and (min-height: 600px) {
+/* 1. Tablet, upright or lying. By the height of the device, not of the window: the keyboard makes
+   the window low, and the page must not change its layout under your fingers. */
+@media (min-width: 700px) and (min-device-width: 600px) and (min-device-height: 600px) {
   :root {
     --content-width: 744px;
   }
@@ -177,7 +178,7 @@
 }
 
 /* 3. iPad lying: two columns where they help. */
-@media (orientation: landscape) and (min-width: 1000px) and (min-height: 600px) {
+@media (orientation: landscape) and (min-width: 1000px) and (min-device-width: 600px) and (min-device-height: 600px) {
   .wrap[data-page='heute'],
   .wrap[data-page='erkenntnisse'],
   .wrap[data-page='buch'] {

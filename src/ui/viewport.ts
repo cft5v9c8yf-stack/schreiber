@@ -101,7 +101,11 @@ export function useMedia(q: string): boolean {
   return hit;
 }
 
-/** From the iPad on (wide and tall enough, not a phone held sideways): the tools of an editor stand at the top, under the bar, not above the keyboard. */
+/**
+ * From the iPad on (not a phone held sideways): the tools of an editor stand in the bar at the top,
+ * not above the keyboard. Measured by the device, not by the window: when the keyboard opens the
+ * window of the iPad gets lower than a phone, and the tools would jump down to the keyboard.
+ */
 export function useTablet(): boolean {
-  return useMedia('(min-width: 700px) and (min-height: 600px)');
+  return useMedia('(min-width: 700px) and (min-device-width: 600px) and (min-device-height: 600px)');
 }

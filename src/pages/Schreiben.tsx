@@ -361,8 +361,9 @@ export function Schreiben({ route }: { route: Route }) {
 
   const writing = (focused || panel) && !penMode;
   const oben = useTablet();
-  // On the iPad the tools stand at the top all the time; on the iPhone above the keyboard while you write.
-  const tools = oben ? !penMode : writing;
+  // While you write: on the iPad the tools take the place of the book in the bar at the top (no
+  // further row, half the screen is keyboard); on the iPhone they stand above the keyboard.
+  const tools = writing;
   useCaretInView(body, writing);
 
   // The window of the pencil covers the page: the page behind it does not scroll along.
@@ -372,7 +373,7 @@ export function Schreiben({ route }: { route: Route }) {
   }, [penMode]);
 
   const toolbar = tools ? (
-        <div className={`ed-tools${oben ? ' oben' : ''}${oben && !writing ? ' still' : ''}`} style={oben ? undefined : { bottom: panel ? 0 : inset }} aria-hidden={oben && !writing ? true : undefined}>
+        <div className={`ed-tools${oben ? ' oben' : ''}`} style={oben ? undefined : { bottom: panel ? 0 : inset }}>
           {quotePage !== null && (
             <label className="pagebar" onPointerDown={(e) => e.stopPropagation()}>
               <span>Seite</span>
@@ -527,17 +528,20 @@ export function Schreiben({ route }: { route: Route }) {
             <Icon name="pen" size={24} />
           </button>
         </span>
-        <button type="button" className="ed-book" onClick={() => setPicking(true)}>
-          <span className="spine" aria-hidden="true" />
-          <span className="ed-book-t">{book?.title ?? 'Buch wählen'}</span>
-          <Icon name="chevd" size={16} />
-        </button>
+        {tools && oben ? (
+          toolbar
+        ) : (
+          <button type="button" className="ed-book" onClick={() => setPicking(true)}>
+            <span className="spine" aria-hidden="true" />
+            <span className="ed-book-t">{book?.title ?? 'Buch wählen'}</span>
+            <Icon name="chevd" size={16} />
+          </button>
+        )}
         <span className="ed-acts">
           <button type="button" className="ibtn ed-ok" aria-label="Fertig" onClick={() => void finish()}>
             <Icon name="check" size={32} />
           </button>
         </span>
-        {tools && oben && toolbar}
       </div>
 
       <div className="ed-page" style={{ paddingBottom: writing ? `calc(55vh + ${panel ? 260 : 0}px)` : 120 }}>

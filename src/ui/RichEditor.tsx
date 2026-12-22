@@ -337,8 +337,9 @@ export function RichEditor({
   };
 
   const writing = (focused || panel) && !sideOpen && !pad.penMode;
-  // On the iPad the tools stand at the top all the time; on the iPhone above the keyboard while you write.
-  const tools = oben ? !sideOpen && !pad.penMode : writing;
+  // While you write: on the iPad the tools take the place of the title in the bar at the top (no
+  // further row, half the screen is keyboard); on the iPhone they stand above the keyboard.
+  const tools = writing;
   useCaretInView(body, writing);
   const hasSide = !!side;
   const canGross = wideScreen && !!(side || right);
@@ -364,15 +365,18 @@ export function RichEditor({
             <Icon name="save" />
           </button>
         </span>
-        <button type="button" className="ed-book" onClick={() => void leave()}>
-          <span className="ed-book-t">{top}</span>
-        </button>
+        {tools && oben ? (
+          toolbar
+        ) : (
+          <button type="button" className="ed-book" onClick={() => void leave()}>
+            <span className="ed-book-t">{top}</span>
+          </button>
+        )}
         <span className="ed-acts">
           <button type="button" className="ibtn ed-ok" aria-label="Fertig" onClick={() => void leave()}>
             <Icon name="check" size={32} />
           </button>
         </span>
-        {tools && oben && toolbar}
       </div>
 
       <div className="sermon-grid">
@@ -519,7 +523,7 @@ export function RichEditor({
 
   function toolbarEl() {
     return (
-        <div className={`ed-tools${oben ? ' oben' : ''}${oben && !writing ? ' still' : ''}`} style={oben ? undefined : { bottom: panel ? 0 : inset }} aria-hidden={oben && !writing ? true : undefined}>
+        <div className={`ed-tools${oben ? ' oben' : ''}`} style={oben ? undefined : { bottom: panel ? 0 : inset }}>
           <div className="tbar" role="toolbar" aria-label="Werkzeuge" onPointerDown={(e) => e.preventDefault()}>
             <Tb label="Textstil" on={panel} onClick={openPanel}>
               <span className="aa">Aa</span>
@@ -541,7 +545,7 @@ export function RichEditor({
             <Tb label="Bibelstelle" on={fmt.bib} onClick={() => run(toggleBible)}>
               <span className="cross">†</span>
             </Tb>
-            {hasSide && !wide && (
+            {hasSide && !wide && !oben && (
               <Tb label={sideLabel} onClick={() => setSideOpen(true)}>
                 <Icon name="notes" size={22} />
               </Tb>

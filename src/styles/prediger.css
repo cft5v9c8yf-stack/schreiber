@@ -964,10 +964,10 @@
   .sermon-wr.wide .sermon-outline {
     display: block;
     position: sticky;
-    /* under the bar at the top with its tools (two rows) */
-    top: calc(var(--safe-top) + 132px);
+    /* under the bar at the top */
+    top: calc(var(--safe-top) + 72px);
     align-self: start;
-    max-height: calc(100vh - var(--safe-top) - 150px);
+    max-height: calc(100vh - var(--safe-top) - 90px);
     overflow: auto;
     padding: 14px 2px 40px;
   }

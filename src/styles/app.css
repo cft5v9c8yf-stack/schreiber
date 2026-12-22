@@ -1009,8 +1009,9 @@ nav.tabs a {
   background: none;
   resize: none;
   overflow: hidden;
-  padding: 0;
-  margin: 6px 0 0;
+  /* room under the line, or the g of „Billige“ is cut off */
+  padding: 0 0 0.2em;
+  margin: 6px 0 -0.2em;
   font: 600 1.7rem/1.22 var(--serif);
   color: var(--ink);
   letter-spacing: -0.005em;
@@ -1819,31 +1820,30 @@ path[class^='pn-'] {
   }
 }
 
-/* The tools at the top on the iPad: a quiet pill under the bar, in the middle, as the tools of the
-   pencil. Only there while you write; its place stays kept, so the page does not jump. The style
+/* The tools on the iPad: a quiet pill in the bar at the top, in the place of the book, while you
+   write. As high as the buttons beside it, so nothing moves when it comes and goes. The style
    panel opens under it as a card. */
 @media (min-width: 700px) {
   .ed-top > .ed-tools.oben {
     position: relative;
-    grid-column: 1 / -1;
     justify-self: center;
     width: max-content;
     max-width: 100%;
-    margin: 6px 0 0;
-    transition: opacity 0.18s ease;
+    margin: 0;
+    animation: tools-in 0.18s ease;
   }
-  .ed-tools.oben.still {
-    visibility: hidden;
-    opacity: 0;
+  @keyframes tools-in {
+    from {
+      opacity: 0;
+    }
   }
   .ed-tools.oben .tbar {
-    height: 50px;
+    height: 44px;
     padding: 0 6px;
     gap: 4px;
     border: 1px solid var(--rule);
     border-radius: 999px;
     background: var(--sheet);
-    box-shadow: 0 2px 12px rgba(20, 25, 35, 0.08);
   }
   .ed-tools.oben .tb {
     border-radius: 50%;
@@ -1854,8 +1854,10 @@ path[class^='pn-'] {
   .ed-tools.oben .pagebar {
     position: absolute;
     right: calc(100% + 10px);
-    top: 4px;
+    top: 0;
+    height: 44px;
     margin: 0;
+    box-shadow: none;
   }
   .ed-tools.oben .panel {
     position: absolute;
@@ -1867,11 +1869,10 @@ path[class^='pn-'] {
     border-radius: 18px;
     padding: 14px 16px 16px;
     box-shadow: 0 12px 32px rgba(20, 25, 35, 0.18);
-    max-height: 55vh;
+    max-height: calc(100vh - var(--safe-top) - 90px);
     overflow: auto;
   }
 }
-
 
 /* On the iPad the head of the pencil's window is one row: title, tools, done, out to the edges. */
 @media (min-width: 700px) {
@@ -1900,7 +1901,7 @@ path[class^='pn-'] {
   }
 }
 /* Upright there is no room beside the pill: the page of the quotation stands under it. */
-@media (min-width: 700px) and (max-width: 860px) {
+@media (min-width: 700px) and (max-width: 999px) {
   .ed-tools.oben .pagebar {
     right: auto;
     left: 50%;
