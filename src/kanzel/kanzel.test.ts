@@ -23,7 +23,7 @@ describe('Kanzelblatt', () => {
     const { blocks, teile, minutes } = kanzelBlocks(
       `<p>Anfang <span class="bib">Lk 1,48</span>.</p><p class="leit">Leit</p><h2>Er hat angesehen</h2><p class="kern">Kern</p><blockquote><p>Glaube ist Zuversicht.</p></blockquote><h2>Er hat gedacht</h2><p>${words(240)}</p><p>Amen.</p>`,
     );
-    expect(blocks.map((b) => b.kind)).toEqual(['p', 'fn', 'h2', 'kern', 'p', 'h2', 'p', 'amen']);
+    expect(blocks.map((b) => b.kind)).toEqual(['p', 'fn', 'h2', 'kern', 'quote', 'h2', 'p', 'amen']);
     expect(blocks[0].html).toContain('<span class="ref">(Lk 1,48)</span>');
     expect(blocks[4].html).toBe('„Glaube ist Zuversicht.“');
     expect(teile.map((t) => t.label)).toEqual(['Einstieg', '1 · Er hat angesehen', '2 · Er hat gedacht']);
@@ -67,12 +67,12 @@ describe('Kanzelblatt', () => {
     expect(kustos({ kind: 'p', html: 'Kurz und gut', teil: 0 })).toBe('Kurz und gut');
   });
 
-  it('lays two A5 on A4 so that the cut stacks lie in order', () => {
-    expect(twoUp(15)[0]).toEqual([0, 8]);
-    expect(twoUp(15)[7]).toEqual([7, null]);
+  it('lays two A5 on A4 side by side in reading order', () => {
+    expect(twoUp(15)[0]).toEqual([0, 1]);
+    expect(twoUp(15)[7]).toEqual([14, null]);
     expect(twoUp(4)).toEqual([
-      [0, 2],
-      [1, 3],
+      [0, 1],
+      [2, 3],
     ]);
   });
 });
@@ -81,5 +81,11 @@ describe('a quote from a book on the pulpit sheet', () => {
   it('sets the source after the quote marks', () => {
     const { blocks } = kanzelBlocks('<blockquote><p>Billige Gnade</p><p>— Bonhoeffer, Nachfolge, S. 34</p></blockquote>');
     expect(blocks[0].html).toBe('„Billige Gnade“ — Bonhoeffer, Nachfolge, S. 34');
+    expect(blocks[0].kind).toBe('quote');
+  });
+
+  it('marks a paragraph that is all in quotation marks as a quote, not one that only begins so', () => {
+    const { blocks } = kanzelBlocks('<p>„Darum will ich ihn züchtigen und loslassen.“</p><p>„Gnade“ heißt hier: geschenkt.</p>');
+    expect(blocks.map((b) => b.kind)).toEqual(['quote', 'p']);
   });
 });

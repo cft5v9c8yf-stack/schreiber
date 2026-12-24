@@ -6,7 +6,7 @@
  */
 import { WORDS_PER_MINUTE, wordCount } from '../prediger';
 
-export type KKind = 'title' | 'h2' | 'h3' | 'h4' | 'p' | 'fn' | 'kern' | 'amen' | 'list';
+export type KKind = 'title' | 'h2' | 'h3' | 'h4' | 'p' | 'quote' | 'fn' | 'kern' | 'amen' | 'list';
 
 export interface KBlock {
   kind: KKind;
@@ -35,12 +35,12 @@ export interface KPage {
 /** A heading is never alone at the foot of a page. */
 export const keepWithNext = (k: KKind) => k === 'title' || k === 'h2' || k === 'h3' || k === 'h4';
 /** Plain text and lists may be split between two pages; a Kernsatz, Leitsatz or heading not. */
-export const splittable = (k: KKind) => k === 'p' || k === 'list';
+export const splittable = (k: KKind) => k === 'p' || k === 'quote' || k === 'list';
 
 /**
  * The sermon's HTML (as saved, see sanitizeSermon) as blocks for the pulpit sheet,
  * in the conventions of the print: Bibelstellen in brackets, Leitsatz, Kernsatz, a quotation
- * as a paragraph in quotation marks, „Amen.“ at the end bold.
+ * in quotation marks and marked by a line at the left (also a paragraph that is all in „…“), „Amen.“ at the end bold.
  */
 export function kanzelBlocks(html: string): { blocks: KBlock[]; teile: KTeil[]; minutes: number } {
   const root = document.createElement('div');
@@ -76,6 +76,7 @@ export function kanzelBlocks(html: string): { blocks: KBlock[]; teile: KTeil[]; 
     else if (tag === 'H4') kind = 'h4';
     else if (tag === 'UL' || tag === 'OL') kind = 'list';
     else if (tag === 'BLOCKQUOTE') {
+      kind = 'quote';
       const parts = Array.from(el.children).length ? Array.from(el.children).map((c) => c.innerHTML.trim()) : [inner.trim()];
       // A source line at the end („— Bonhoeffer, Nachfolge, S. 34“) stands after the quote marks.
       const quelle = parts.length > 1 && /^[—–-]\s/.test(parts[parts.length - 1]) ? parts.pop()! : '';
@@ -84,6 +85,7 @@ export function kanzelBlocks(html: string): { blocks: KBlock[]; teile: KTeil[]; 
       if (quelle) inner += ` ${quelle}`;
     } else if (el.classList.contains('leit')) kind = 'fn';
     else if (el.classList.contains('kern')) kind = 'kern';
+    else if (tag === 'P' && /^[„»"]/.test(text) && /[“«"](\s*[—–-]\s.*)?$/.test(text)) kind = 'quote';
     const b: KBlock = { kind, html: kind === 'list' ? el.outerHTML : inner, teil };
     if (kind === 'h2') b.min = minute();
     blocks.push(b);
@@ -183,13 +185,9 @@ export function toPages(pages: KBlock[][]): KPage[] {
   }));
 }
 
-/**
- * Two A5 on A4 across, for cutting: sheet k carries page k at the left and page k + half at the right.
- * Cut the stack, lay the right half under the left: the pages lie in order.
- */
+/** Two A5 on A4 across, as they are read: sheet k carries the pages 2k + 1 and 2k + 2 side by side. */
 export function twoUp(n: number): [number, number | null][] {
-  const half = Math.ceil(n / 2);
-  return Array.from({ length: half }, (_, k) => [k, k + half < n ? k + half : null]);
+  return Array.from({ length: Math.ceil(n / 2) }, (_, k) => [2 * k, 2 * k + 1 < n ? 2 * k + 1 : null]);
 }
 
 /** Splits HTML text at a position given as a character offset into its text; keeps the markup whole on both sides. */

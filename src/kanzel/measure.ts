@@ -53,6 +53,8 @@ export function measurer(host: HTMLElement): PaginateOptions & { done: () => voi
   };
   const measure = (b: KBlock) => measureHtml(blockHtml(b));
   const line = measureHtml('<p class="p">Wort</p>');
+  // Two lines of a paragraph: `line` carries the paragraph's margin, 2 × line would ask for more.
+  const twoLines = measureHtml('<p class="p">Wort<br>Wort</p>');
 
   const split = (b: KBlock, room: number): [KBlock, KBlock] | null => {
     for (const words of [false, true]) {
@@ -71,7 +73,7 @@ export function measurer(host: HTMLElement): PaginateOptions & { done: () => voi
         } else hi = mid - 1;
       }
       // At least two lines on either side, else it is no help to split.
-      if (best && measure(best[0]) >= 2 * line - 1 && measure(best[1]) >= line - 1) return best;
+      if (best && measure(best[0]) >= twoLines - 1 && measure(best[1]) >= line - 1) return best;
     }
     return null;
   };
