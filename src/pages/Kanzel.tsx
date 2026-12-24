@@ -18,11 +18,15 @@ interface Prefs {
   papier: 'a5' | 'a4';
   loch: boolean;
   ablauf: boolean;
+  /** 2 since 13 pt and A4 across became the default: older choices are set to it once. */
+  v?: number;
 }
-const DEFAULT: Prefs = { size: '15', papier: 'a5', loch: true, ablauf: false };
+const DEFAULT: Prefs = { size: '13', papier: 'a4', loch: false, ablauf: false, v: 2 };
 function loadPrefs(): Prefs {
   try {
-    return { ...DEFAULT, ...(JSON.parse(localStorage.getItem(PREFS) ?? '{}') as Partial<Prefs>) };
+    const saved = JSON.parse(localStorage.getItem(PREFS) ?? '{}') as Partial<Prefs>;
+    if (saved.v !== 2) return { ...DEFAULT, loch: saved.loch ?? DEFAULT.loch, ablauf: saved.ablauf ?? DEFAULT.ablauf };
+    return { ...DEFAULT, ...saved };
   } catch {
     return DEFAULT;
   }
@@ -94,7 +98,7 @@ export function Kanzel({ id }: { id: string }) {
       gone = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [d?.html, d?.titel, d?.text, src, prefs.size, prefs.loch, prefs.ablauf, name]);
+  }, [d?.html, d?.titel, d?.text, src, prefs.size, prefs.papier, prefs.loch, prefs.ablauf, name]);
 
   useEffect(() => {
     const fit = () => {
@@ -131,7 +135,7 @@ export function Kanzel({ id }: { id: string }) {
         ));
 
   return (
-    <div className={`kz kz-screen${prefs.loch ? ' hole' : ''}`} style={{ ['--kz-size' as string]: `${prefs.size}pt` }} ref={host}>
+    <div className={`kz kz-screen${prefs.papier === 'a4' ? ' a4' : ''}${prefs.loch ? ' hole' : ''}`} style={{ ['--kz-size' as string]: `${prefs.size}pt` }} ref={host}>
       <div className="kz-bar">
         <button type="button" className="btn quiet" onClick={() => back(`/dienst/${id}`)}>
           <Icon name="back" /> Zurück
@@ -172,7 +176,7 @@ export function Kanzel({ id }: { id: string }) {
         {laid ? (
           <>
             <b>{total === 1 ? '1 Seite' : `${total} Seiten`} A5</b> · geschätzt {minutesFor(sermonWords(d.html))} Min.
-            {prefs.papier === 'a4' && ` · ${Math.ceil(total / 2)} Blätter A4 quer. Stapel schneiden, den rechten unter den linken legen: die Seiten liegen in Folge.`}
+            {prefs.papier === 'a4' && ` · ${Math.ceil(total / 2) === 1 ? '1 Blatt' : `${Math.ceil(total / 2)} Blätter`} A4 quer, je zwei Seiten nebeneinander: 1 und 2, 3 und 4 …`}
             {prefs.papier === 'a5' && ' · einseitig drucken, Druckfenster auf A5 und 100 % stellen.'}
           </>
         ) : (

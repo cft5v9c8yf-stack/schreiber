@@ -12,14 +12,24 @@
   --goldl: #dcc88f;
   --kz-size: 15pt;
   --kz-left: 13mm;
+  --kz-pad: 11mm 12mm 12mm;
 }
 .kz.hole {
   --kz-left: 19mm;
 }
+/* Two on A4 across: the sheet is cut nowhere, so the pages take more of it. */
+.kz.a4 {
+  --kz-left: 10mm;
+  --kz-pad: 8mm 10mm 8mm;
+}
+.kz.a4.hole {
+  --kz-left: 16mm;
+}
 .kz-page {
   width: 148mm;
   height: 210mm;
-  padding: 11mm 12mm 12mm var(--kz-left);
+  padding: var(--kz-pad);
+  padding-left: var(--kz-left);
   background: #fff;
   color: #111;
   display: flex;
@@ -95,6 +105,15 @@
   font-weight: 700;
   border-left: 2pt solid var(--gold);
   padding-left: 3mm;
+}
+.kz-body p.quote {
+  font-style: italic;
+  border-left: 1.2pt solid var(--blue);
+  padding-left: 3mm;
+  margin-left: 1mm;
+}
+.kz-body p.quote .ref {
+  font-style: normal;
 }
 .kz-body p.amen {
   font-weight: 700;
@@ -314,4 +333,9 @@
 
 .kz-kern {
   font-weight: 600;
+}
+
+/* Without the ring-binder margin the holes would sit in the text. */
+.kz:not(.hole) .kz-hole {
+  display: none;
 }
