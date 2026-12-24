@@ -188,9 +188,12 @@
   /* A service: at the right the overview, beside notes and buttons. */
   .dienst-grid {
     grid-template-columns: minmax(0, 1fr) 320px;
-    grid-template-areas: 'top ov' 'rest ov';
+    grid-template-areas: 'head .' 'top ov' 'rest ov';
     column-gap: 24px;
     align-items: start;
+  }
+  .dienst-head {
+    grid-area: head;
   }
   .dienst-top {
     grid-area: top;
@@ -202,7 +205,8 @@
     grid-area: ov;
     position: sticky;
     top: 12px;
-    margin-top: 6px;
+    /* Level with the notes card (its margin above). */
+    margin-top: 18px;
   }
   /* The insights side by side: Heute, the collection, a book. */
   .wrap[data-page='heute'] .cards,

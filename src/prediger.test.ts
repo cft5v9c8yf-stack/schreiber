@@ -174,4 +174,9 @@ describe('Notizen in Stichpunkten', () => {
     expect(f.punkte).toEqual(['Erster Satz.', 'Erziehung']);
     expect(f.mehr).toBe(1);
   });
+
+  it('keeps lines inside a point apart', () => {
+    const f = notizFacts('<ul><li>Erziehung, die das Schlechte ablegt<br>Erziehung, die das Gute hervorbringt</li><li><div>Hoffnung</div><div>auf Christus</div></li></ul>');
+    expect(f.punkte).toEqual(['Erziehung, die das Schlechte ablegt Erziehung, die das Gute hervorbringt', 'Hoffnung auf Christus']);
+  });
 });
