@@ -181,8 +181,28 @@
 @media (orientation: landscape) and (min-width: 1000px) and (min-device-width: 600px) and (min-device-height: 600px) {
   .wrap[data-page='heute'],
   .wrap[data-page='erkenntnisse'],
-  .wrap[data-page='buch'] {
+  .wrap[data-page='buch'],
+  .wrap[data-page='dienst'] {
     --content-width: 1040px;
+  }
+  /* A service: at the right the overview, beside notes and buttons. */
+  .dienst-grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-areas: 'top ov' 'rest ov';
+    column-gap: 24px;
+    align-items: start;
+  }
+  .dienst-top {
+    grid-area: top;
+  }
+  .dienst-rest {
+    grid-area: rest;
+  }
+  .ov-box {
+    grid-area: ov;
+    position: sticky;
+    top: 12px;
+    margin-top: 6px;
   }
   /* The insights side by side: Heute, the collection, a book. */
   .wrap[data-page='heute'] .cards,

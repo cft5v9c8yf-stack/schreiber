@@ -1620,3 +1620,113 @@ h3.vb {
     padding-right: 32px;
   }
 }
+
+/* ------------------------------------------------ one service: the overview box */
+.dienst-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ov-box {
+  margin: 18px 0 0;
+  padding: 16px 18px;
+}
+.ov-h {
+  font: 600 0.8rem var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.ov-kv {
+  margin: 0;
+}
+.ov-text {
+  font-weight: 600;
+  color: var(--gold);
+}
+.ov-small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.ov-sub {
+  font: 600 0.95rem var(--sans);
+  margin: 16px 0 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.ov-teile {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font: 400 0.95rem/1.4 var(--sans);
+}
+.ov-teile li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+}
+.ov-teile li + li {
+  border-top: 1px dashed var(--rule);
+}
+.ov-teile small {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ov-empty {
+  margin: 0;
+  color: var(--muted);
+  font: 400 0.92rem var(--sans);
+}
+
+/* The notes at the service: key facts, not the running text. */
+.nb-facts {
+  display: block;
+  margin-top: 8px;
+}
+.nb-list {
+  display: block;
+  font: 400 0.98rem/1.45 var(--serif);
+}
+.nb-pt {
+  display: block;
+  position: relative;
+  padding-left: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nb-pt::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.nb-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.nb-ref {
+  font: 600 0.82rem var(--sans);
+  color: var(--gold);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+.nb-more {
+  display: block;
+  margin-top: 6px;
+  padding-left: 16px;
+  font: 400 0.85rem var(--sans);
+  color: var(--muted);
+}
+.nb-refs + .nb-more {
+  padding-left: 0;
+}

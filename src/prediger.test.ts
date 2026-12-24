@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  notizFacts,
   feast,
   insightPassages,
   moveInOrder,
@@ -155,5 +156,22 @@ describe('nextSunday', () => {
     expect(nextSunday(new Date(2026, 11, 18))).toBe('2026-12-20'); // Friday
     expect(nextSunday(new Date(2026, 11, 20))).toBe('2026-12-20'); // Sunday
     expect(nextSunday(new Date(2026, 11, 27, 23, 30))).toBe('2026-12-27');
+  });
+});
+
+describe('Notizen in Stichpunkten', () => {
+  it('shows the headings, the Bible passages and how many quotes', () => {
+    const f = notizFacts(
+      '<p>Titel der Predigt: Endlich</p><h2>Endlich, weil sie uns erzieht</h2><ul><li>Erziehung, die das Schlechte ablegt<ul><li>die Gottlosigkeit</li></ul></li></ul><h2>Endlich, weil sie hoffen lässt</h2><p>Siehe <span class="bib">Jes 53,5</span> und <span class="bib">Jes 53,5</span>.</p><blockquote><p>Zitat</p></blockquote>',
+    );
+    expect(f.punkte).toEqual(['Endlich, weil sie uns erzieht', 'Endlich, weil sie hoffen lässt']);
+    expect(f.stellen).toEqual(['Jes 53,5']);
+    expect(f.zitate).toBe(1);
+  });
+
+  it('without headings: the first line of each paragraph and the list points without their sub-points', () => {
+    const f = notizFacts('<p>Erster Satz. Zweiter Satz.</p><ul><li>Erziehung<ul><li>die Gottlosigkeit</li></ul></li><li>besonnen</li></ul>', 2);
+    expect(f.punkte).toEqual(['Erster Satz.', 'Erziehung']);
+    expect(f.mehr).toBe(1);
   });
 });

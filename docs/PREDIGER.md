@@ -72,6 +72,7 @@ Der Weg: **Dienst eintragen → Notizblatt → Predigt schreiben (Passagen herü
 ### Zweiter Durchgang (16. Dezember 2026)
 
 - **Bücher neben dem Blatt** (`src/ui/passagen.tsx`, `insightPassages`): im Notizblatt und beim Schreiben neben „Dienst · Reihe · Notizbuch“ die Quelle „Bücher“. Ohne Suche die zuletzt festgehaltenen Erkenntnisse, mit Suche nach Wort, Buch oder Autor; passt nur ein Wort im Text, stehen nur die passenden Absätze da. Ein Zitat kommt mit seiner Herkunft hinüber („— Bonhoeffer, Nachfolge, S. 34“), auf dem Kanzelblatt hinter dem Zitat.
+- **Überblick am Dienst** (`Ueberblick` in `pages/Dienst.tsx`): ein Kasten mit Text, Datum, Ort, Länge und Inhalt (Abschnitte der Predigt mit Minute); auf dem iPad quer rechts daneben, sonst unter den Knöpfen. Der Kasten „Notizen“ zeigt Stichpunkte statt Fließtext (`notizFacts`): die Überschriften (ohne: erste Zeilen, Listenpunkte ohne Unterpunkte), die Bibelstellen, die Zahl der Zitate.
 - **Kernaussage** (`Dienst.kern`, `KernFeld`): ein Satz über Notizblatt und Predigt; erscheint am Dienst, beim Vortragen, auf der Ablaufseite des Kanzelblatts und in der Druckfassung.
 - **Kein Wortlaut des Predigttexts** auf dem Blatt: die Bibel liegt auf der Kanzel.
 - **Reihenfolge der Reihe** (`Dienst.folge`, `setReihenfolge`): „Reihenfolge ändern“ mit Pfeilen hoch und runter; sonst gilt das Datum. Jede Predigt der Reihe bearbeitet man an ihrem Dienst (⋯ → Bearbeiten).
